@@ -1,15 +1,21 @@
 # ValidaYa: validadores de documentos españoles
 
-Sitio estático con herramientas gratuitas para comprobar DNI/NIE, CIF, IBAN, cuentas CCC, referencias catastrales, NIF-IVA y número de la Seguridad Social, una a una o por lotes con exportación a CSV. Todo se calcula en el navegador, sin servidor ni base de datos, y no necesita mantenimiento.
+Sitio estático con herramientas gratuitas para comprobar DNI/NIE, CIF, IBAN, cuentas CCC, referencias catastrales, NIF-IVA, número de la Seguridad Social y código de cuenta de cotización, una a una o por lotes con exportación a CSV. Todo se calcula en el navegador, sin servidor ni base de datos, y no necesita mantenimiento.
 
 ## Estructura
 
 - `assets/validadores.js`: los algoritmos (puros, se pueden probar con Node).
 - `assets/app.js`: la interfaz (comprobación en vivo y por lotes).
 - `assets/estilo.css`: los estilos, con modo claro y oscuro.
-- `build.js`: genera `public/` a partir de la lista `PAGINAS`, junto con `sitemap.xml` y `robots.txt`.
+- `assets/portada.png`: la imagen que se ve al compartir un enlace.
+- `paginas.js`: los textos de cada página (títulos, ejemplos, contenido, preguntas, fuentes).
+- `build.js`: la configuración (`SITIO`) y la plantilla. Genera `public/` con las páginas, `404.html`, `sitemap.xml` y `robots.txt`.
+- `pruebas/`: casos correctos e incorrectos de cada validador.
+
+Al cambiar el contenido de una página, actualiza su fecha `actualizado` en `paginas.js`: es la que ve Google en el sitemap.
 
 ```bash
+node --test pruebas/validadores.test.js
 node build.js
 python -m http.server 8765 --directory public
 ```
@@ -19,7 +25,7 @@ python -m http.server 8765 --directory public
 El flujo `.github/workflows/publicar.yml` ejecuta `node build.js` y publica `public/` en cada push a `main`. La primera vez hay que ir a **Settings → Pages → Source** y elegir **GitHub Actions**.
 
 1. En `build.js`, pon en `SITIO.dominio` la dirección `https://TU_USUARIO.github.io/validaya`.
-2. **Rellena la página de privacidad** con tu nombre y tu correo de contacto.
+2. **Responsable del sitio:** rellena `SITIO.responsable` y `SITIO.contacto`. Mientras estén vacíos, la página de privacidad no muestra ese apartado. Hacen falta antes de activar publicidad o afiliados.
 3. **Date de alta en Google Search Console** (propiedad de tipo «prefijo de URL») y envía `sitemap.xml`.
 
 ## Monetización
@@ -33,9 +39,16 @@ El flujo `.github/workflows/publicar.yml` ejecuta `node build.js` y publica `pub
 
 ## Cómo hacerlo crecer
 
-- **Una herramienta nueva cada 1-2 semanas.** Cada página es una nueva puerta de entrada desde Google. Ideas que encajan: código de cuenta de cotización de empresa, validar matrículas, código postal → provincia, números de teléfono españoles, número de pasaporte, código CNAE…
+- **Una herramienta nueva cada 1-2 semanas.** Cada página es una nueva puerta de entrada desde Google. Ideas que encajan: validar matrículas, código postal → provincia, números de teléfono españoles, número de pasaporte, código CNAE…
 - **Enlázalas entre sí** y añade contenido útil (cómo se calcula, errores típicos). Eso es lo que posiciona.
 - **Monetización extra:** enlaces de afiliación a programas de facturación o gestorías en las páginas de CIF e IBAN, y más adelante una API de pago para validar en masa.
+
+## De dónde salen los algoritmos
+
+- **DNI y NIE:** Ministerio del Interior. **CIF:** claves de la Orden EHA/451/2008. **IBAN:** ISO 13616 y registro de SWIFT.
+- **Catastro:** coincide con las referencias que devuelve su servicio de consulta. El ejemplo rústico de su página de ayuda (acabado en `FP`) es ilustrativo: la referencia real de esa parcela acaba en `MS`.
+- **Seguridad Social y cuenta de cotización:** no hay fuente oficial publicada del cálculo; se usa el que describen varias implementaciones independientes, con sus ejemplos.
+- **CIF estricto:** se exige número o letra según el tipo de entidad, cosa que algunas bibliotecas no hacen.
 
 ## Expectativas realistas
 
